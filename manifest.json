@@ -1,0 +1,9 @@
+{
+	"id": "kodex-o",
+	"name": "KoDex.o",
+	"version": "0.1.0",
+	"minAppVersion": "1.7.2",
+	"description": "Korean dictionary panel with KRDict definitions, hanja breakdowns, Wiktionary etymology and Tatoeba examples. Turns any word into a vocabulary note.",
+	"author": "gmleuning",
+	"isDesktopOnly": false
+}

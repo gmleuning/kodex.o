@@ -1,0 +1,21 @@
+{
+	"name": "kodex-o",
+	"version": "0.1.0",
+	"description": "KoDex.o: Korean dictionary panel and vocabulary notes for Obsidian",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"keywords": ["obsidian", "korean", "dictionary", "hanja", "krdict"],
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.14.0",
+		"builtin-modules": "^4.0.0",
+		"esbuild": "^0.24.0",
+		"obsidian": "latest",
+		"tslib": "^2.6.3",
+		"typescript": "^5.5.4"
+	}
+}
