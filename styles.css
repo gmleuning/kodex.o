@@ -88,7 +88,12 @@
 	font-family: var(--kodex-han);
 }
 .kodex-entry {
-	margin: var(--size-4-2) 0 var(--size-4-3);
+	margin: 0;
+	padding: var(--size-4-3) 0;
+	line-height: 1.5;
+}
+.kodex-entry + .kodex-entry {
+	border-top: 1px dashed var(--background-modifier-border);
 }
 .kodex-entry-head {
 	display: flex;
@@ -108,11 +113,17 @@
 	color: var(--text-muted);
 }
 .kodex-senses {
-	margin: var(--size-4-1) 0 0;
+	margin: var(--size-4-2) 0 0;
 	padding-left: 1.6em;
 }
 .kodex-senses > li {
-	margin-bottom: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+.kodex-senses > li:last-child {
+	margin-bottom: 0;
+}
+.kodex-senses > li > div + div {
+	margin-top: var(--size-2-1);
 }
 .kodex-en-word {
 	font-weight: var(--font-semibold);
@@ -191,7 +202,8 @@
 	font-weight: var(--font-semibold);
 }
 .kodex-examples > li {
-	margin-bottom: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+	line-height: 1.5;
 }
 .kodex-ex-en {
 	color: var(--text-muted);

@@ -2,7 +2,11 @@ import { App, Notice, PluginSettingTab, Setting } from 'obsidian';
 import type KodexPlugin from './main';
 import { clearCache } from './sources';
 
+export type SectionKey = 'krdict' | 'hanja' | 'wiki' | 'examples';
+export const SECTION_KEYS: SectionKey[] = ['krdict', 'hanja', 'wiki', 'examples'];
+
 export interface KodexSettings {
+	sectionOrder: SectionKey[];
 	krdictKey: string;
 	showKrdict: boolean;
 	showHanja: boolean;
@@ -20,6 +24,7 @@ export interface KodexSettings {
 }
 
 export const DEFAULT_SETTINGS: KodexSettings = {
+	sectionOrder: [...SECTION_KEYS],
 	krdictKey: '',
 	showKrdict: true,
 	showHanja: true,
@@ -74,20 +79,39 @@ export class KodexSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl).setName('Panel').setHeading();
-		const toggle = (name: string, desc: string, key: 'showKrdict' | 'showHanja' | 'showWiktionary' | 'showExamples') =>
+		new Setting(containerEl).setDesc('Turn sections on or off, and use the arrows to change the order they appear in.');
+		const info: Record<SectionKey, { name: string; desc: string; show: 'showKrdict' | 'showHanja' | 'showWiktionary' | 'showExamples' }> = {
+			krdict: { name: 'KRDict definitions', desc: 'Korean definitions with English translations, word type and pronunciation.', show: 'showKrdict' },
+			hanja: { name: 'Hanja', desc: 'Hanja box with 훈음 and English gloss for each character.', show: 'showHanja' },
+			wiki: { name: 'Wiktionary', desc: 'Wiktionary definitions and etymology.', show: 'showWiktionary' },
+			examples: { name: 'Examples', desc: 'Example sentences from Tatoeba.', show: 'showExamples' },
+		};
+		const move = async (i: number, d: number) => {
+			const o = s.sectionOrder;
+			[o[i], o[i + d]] = [o[i + d], o[i]];
+			await save();
+			this.display();
+		};
+		s.sectionOrder.forEach((key, i, order) => {
+			const { name, desc, show } = info[key];
 			new Setting(containerEl)
 				.setName(name)
 				.setDesc(desc)
+				.addExtraButton((b) => {
+					b.setIcon('arrow-up').setTooltip('Move up').onClick(() => void move(i, -1));
+					b.setDisabled(i === 0);
+				})
+				.addExtraButton((b) => {
+					b.setIcon('arrow-down').setTooltip('Move down').onClick(() => void move(i, 1));
+					b.setDisabled(i === order.length - 1);
+				})
 				.addToggle((t) =>
-					t.setValue(s[key]).onChange(async (v) => {
-						s[key] = v;
+					t.setValue(s[show]).onChange(async (v) => {
+						s[show] = v;
 						await save();
 					}),
 				);
-		toggle('KRDict definitions', 'Korean definitions with English translations, word type and pronunciation.', 'showKrdict');
-		toggle('Hanja', 'Hanja box with 훈음 and English gloss for each character.', 'showHanja');
-		toggle('Wiktionary', 'Wiktionary definitions and etymology.', 'showWiktionary');
-		toggle('Examples', 'Example sentences from Tatoeba.', 'showExamples');
+		});
 		new Setting(containerEl)
 			.setName('Examples to fetch')
 			.setDesc('How many sentences to request from Tatoeba per search (1–200).')

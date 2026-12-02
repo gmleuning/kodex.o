@@ -137,10 +137,17 @@ export class KodexView extends ItemView {
 		const sec = (title: string, show: boolean) => (show ? this.section(body, title) : null);
 
 		const equiv = english ? sec('Korean equivalents', true) : null;
-		const kr = sec(english ? 'KRDict matches' : 'KRDict', s.showKrdict);
-		const hanja = english ? null : sec('Hanja', s.showHanja);
-		const wiki = sec('Wiktionary', s.showWiktionary);
-		const ex = sec('Examples', s.showExamples);
+		let kr: HTMLElement | null = null;
+		let hanja: HTMLElement | null = null;
+		let wiki: HTMLElement | null = null;
+		let ex: HTMLElement | null = null;
+		// Sections are created in the user's chosen order (Settings → Panel).
+		for (const key of s.sectionOrder) {
+			if (key === 'krdict') kr = sec(english ? 'KRDict matches' : 'KRDict', s.showKrdict);
+			else if (key === 'hanja') hanja = english ? null : sec('Hanja', s.showHanja);
+			else if (key === 'wiki') wiki = sec('Wiktionary', s.showWiktionary);
+			else if (key === 'examples') ex = sec('Examples', s.showExamples);
+		}
 
 		const fill = <T>(el: HTMLElement | null, p: Promise<T>, render: (el: HTMLElement, v: T) => void) => {
 			if (!el) return;

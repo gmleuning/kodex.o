@@ -2,7 +2,7 @@ import { addIcon, Editor, normalizePath, Notice, Plugin, TFile, type WorkspaceLe
 import { ICON_ID, ICON_SVG } from './icon';
 import { fullLookup } from './lookup';
 import { buildNote, glossLine, noteFileName } from './note';
-import { DEFAULT_SETTINGS, KodexSettingTab, type KodexSettings } from './settings';
+import { DEFAULT_SETTINGS, KodexSettingTab, SECTION_KEYS, type KodexSettings } from './settings';
 import { setUserAgent } from './sources';
 import { KodexView, VIEW_TYPE } from './view';
 
@@ -82,6 +82,11 @@ export default class KodexPlugin extends Plugin {
 
 	async loadSettings() {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		// Keep the saved order valid: drop unknown keys, append any section added in a later version.
+		const saved = Array.isArray(this.settings.sectionOrder) ? this.settings.sectionOrder : [];
+		const order = saved.filter((k, i) => SECTION_KEYS.includes(k) && saved.indexOf(k) === i);
+		SECTION_KEYS.forEach((k) => order.includes(k) || order.push(k));
+		this.settings.sectionOrder = order;
 	}
 
 	async saveSettings() {
